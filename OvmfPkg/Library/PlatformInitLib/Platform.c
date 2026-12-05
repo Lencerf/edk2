@@ -205,8 +205,13 @@ PlatformMemMapInitialization (
 
   PlatformAddIoMemoryBaseSizeHob (PciBase, PciSize);
 
-  PlatformInfoHob->PcdPciMmio32Base = PciBase;
-  PlatformInfoHob->PcdPciMmio32Size = PciSize;
+  if (PlatformInfoHob->HostBridgeDevId == ALIOTH_HOSTBRIDGE_DEVICE_ID) {
+    PlatformInfoHob->PcdPciMmio32Base = ALIOTH_PCIE_MMIO_32_NON_PREF_BASE;
+    PlatformInfoHob->PcdPciMmio32Size = ALIOTH_PCIE_MMIO_32_NON_PREF_SIZE;
+  } else {
+    PlatformInfoHob->PcdPciMmio32Base = PciBase;
+    PlatformInfoHob->PcdPciMmio32Size = PciSize;
+  }
 
   PlatformAddIoMemoryBaseSizeHob (0xFEC00000, SIZE_4KB);      // io-apic
   PlatformAddIoMemoryBaseSizeHob (0xFED00000, SIZE_4KB);      // hpet
