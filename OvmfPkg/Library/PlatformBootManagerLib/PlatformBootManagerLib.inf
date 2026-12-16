@@ -59,6 +59,9 @@
   QemuFwCfgSimpleParserLib
   PlatformBootManagerCommonLib
 
+[FeaturePcd]
+  gUefiOvmfPkgTokenSpaceGuid.PcdOvmfLegacyPciAcpiInit
+
 [Pcd]
   gUefiOvmfPkgTokenSpaceGuid.PcdEmuVariableEvent
   gUefiOvmfPkgTokenSpaceGuid.PcdOvmfFlashVariablesEnable

@@ -523,3 +523,8 @@
   #  MTRRs for legacy VGA and 32-bit UC MMIO regions during RAM initialization.
   #
   gUefiOvmfPkgTokenSpaceGuid.PcdOvmfMtrrSetupEnabled|TRUE|BOOLEAN|0x82
+
+  ## Indicates whether PlatformBootManagerLib should program legacy PIIX4/ICH9
+  #  PCI interrupt link routing, PCI_INTERRUPT_LINE, and ACPI SCI_EN.
+  #
+  gUefiOvmfPkgTokenSpaceGuid.PcdOvmfLegacyPciAcpiInit|TRUE|BOOLEAN|0x83

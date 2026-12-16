@@ -482,6 +482,7 @@
   gEfiMdeModulePkgTokenSpaceGuid.PcdConOutGopSupport|TRUE
   gEfiMdeModulePkgTokenSpaceGuid.PcdInstallAcpiSdtProtocol|TRUE
   gUefiOvmfPkgTokenSpaceGuid.PcdOvmfMtrrSetupEnabled|FALSE
+  gUefiOvmfPkgTokenSpaceGuid.PcdOvmfLegacyPciAcpiInit|FALSE
 !if $(SMM_REQUIRE) == TRUE
   gUefiOvmfPkgTokenSpaceGuid.PcdSmmSmramRequire|TRUE
   gUefiCpuPkgTokenSpaceGuid.PcdCpuHotPlugSupport|TRUE

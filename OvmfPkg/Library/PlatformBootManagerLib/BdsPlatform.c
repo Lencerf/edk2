@@ -1350,6 +1350,10 @@ PciAcpiInitialization (
 {
   UINTN  Pmba;
 
+  if (!FeaturePcdGet (PcdOvmfLegacyPciAcpiInit)) {
+    return;
+  }
+
   //
   // Query Host Bridge DID to determine platform type
   //
@@ -1379,9 +1383,6 @@ PciAcpiInitialization (
       PciWrite8 (PCI_LIB_ADDRESS (0, 0x1f, 0, 0x6a), PciHostIrqs[2]); // G
       PciWrite8 (PCI_LIB_ADDRESS (0, 0x1f, 0, 0x6b), PciHostIrqs[3]); // H
       break;
-    case MICROVM_PSEUDO_DEVICE_ID:
-    case CLOUDHV_DEVICE_ID:
-      return;
     default:
       if (XenDetected ()) {
         //
