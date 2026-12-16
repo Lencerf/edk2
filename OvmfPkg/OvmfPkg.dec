@@ -514,3 +514,8 @@
   ## Informs modules whether the platform firmware supports Standalone MM.
   #
   gUefiOvmfPkgTokenSpaceGuid.PcdStandaloneMmEnable|FALSE|BOOLEAN|0x100065
+
+  ## Indicates whether PlatformInitLib should configure fixed and variable
+  #  MTRRs for legacy VGA and 32-bit UC MMIO regions during RAM initialization.
+  #
+  gUefiOvmfPkgTokenSpaceGuid.PcdOvmfMtrrSetupEnabled|TRUE|BOOLEAN|0x82

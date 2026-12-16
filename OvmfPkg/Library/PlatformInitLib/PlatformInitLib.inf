@@ -122,3 +122,4 @@
 
 [FeaturePcd]
   gEfiMdeModulePkgTokenSpaceGuid.PcdDxeIplSwitchToLongMode
+  gUefiOvmfPkgTokenSpaceGuid.PcdOvmfMtrrSetupEnabled

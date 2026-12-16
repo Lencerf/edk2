@@ -314,11 +314,16 @@ GetPvhMemmapEntries (
   struct hvm_start_info  *pvh_start_info;
 
   PVHResetVectorData = (VOID *)(UINTN)PcdGet32 (PcdXenPvhStartOfDayStructPtr);
-  if (PVHResetVectorData == 0) {
+  if (PVHResetVectorData == NULL) {
     return EFI_NOT_FOUND;
   }
 
   pvh_start_info = (struct hvm_start_info *)(UINTN)PVHResetVectorData[0];
+  if ((pvh_start_info == NULL) ||
+      (pvh_start_info->magic != XEN_HVM_START_MAGIC_VALUE))
+  {
+    return EFI_NOT_FOUND;
+  }
 
   *Entries = (struct hvm_memmap_table_entry *)(UINTN)pvh_start_info->memmap_paddr;
   *Count   = pvh_start_info->memmap_entries;
@@ -394,8 +399,9 @@ PlatformScanE820 (
     return PlatformIgvmScanE820 (Callback, PlatformInfoHob);
   }
 
-  if (PlatformInfoHob->HostBridgeDevId == CLOUDHV_DEVICE_ID) {
-    return PlatformScanE820Pvh (Callback, PlatformInfoHob);
+  Status = PlatformScanE820Pvh (Callback, PlatformInfoHob);
+  if (!EFI_ERROR (Status)) {
+    return Status;
   }
 
   if (TdIsEnabled ()) {
@@ -1293,7 +1299,7 @@ PlatformQemuInitializeRam (
   // gigabyte-alignment being used LowMemory will be 2 or 3 GB and no
   // rounding is needed, so LowMemory and Uc32Base will be identical.
   //
-  if (IsMtrrSupported () && (PlatformInfoHob->HostBridgeDevId != CLOUDHV_DEVICE_ID)) {
+  if (IsMtrrSupported () && FeaturePcdGet (PcdOvmfMtrrSetupEnabled)) {
     MtrrGetAllMtrrs (&MtrrSettings);
 
     //
