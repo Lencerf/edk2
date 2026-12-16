@@ -10,7 +10,6 @@
 **/
 
 #include <PiPei.h>
-#include <IndustryStandard/CloudHv.h>
 #include <IndustryStandard/I440FxPiix4.h>
 #include <IndustryStandard/Microvm.h>
 #include <IndustryStandard/Pci22.h>
@@ -132,10 +131,6 @@ PlatformBoardGetAddressWidthMode (
     return PlatformAddressWidthCpuidOnly;
   }
 
-  if (PlatformInfoHob->HostBridgeDevId == CLOUDHV_DEVICE_ID) {
-    return PlatformAddressWidthMaximizePci64;
-  }
-
   return PlatformAddressWidthMinimize;
 }
 
@@ -146,12 +141,6 @@ PlatformBoardInitUc32Base (
   )
 {
   if (PlatformInfoHob->HostBridgeDevId == 0xffff /* microvm */) {
-    return;
-  }
-
-  if (PlatformInfoHob->HostBridgeDevId == CLOUDHV_DEVICE_ID) {
-    PlatformInfoHob->Uc32Size = CLOUDHV_MMIO_HOLE_SIZE;
-    PlatformInfoHob->Uc32Base = CLOUDHV_MMIO_HOLE_ADDRESS;
     return;
   }
 
@@ -326,9 +315,7 @@ PlatformBoardMiscInit (
   //
   // Disable A20 Mask
   //
-  if (PlatformInfoHob->HostBridgeDevId != CLOUDHV_DEVICE_ID) {
-    IoOr8 (0x92, BIT1);
-  }
+  IoOr8 (0x92, BIT1);
 
   //
   // Determine platform type and configure chipset ACPI PMBA
@@ -350,9 +337,6 @@ PlatformBoardMiscInit (
       AcpiCtlReg = POWER_MGMT_REGISTER_Q35 (ICH9_ACPI_CNTL);
       AcpiEnBit  = ICH9_ACPI_CNTL_ACPI_EN;
       break;
-    case CLOUDHV_DEVICE_ID:
-      DEBUG ((DEBUG_INFO, "%a: Cloud Hypervisor is done.\n", __func__));
-      return;
     default:
       DEBUG ((
         DEBUG_ERROR,

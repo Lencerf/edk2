@@ -1,0 +1,40 @@
+## @file
+#  Cloud Hypervisor instance of OvmfPlatformBoardLib.
+#
+#  Copyright (c) 2021 - 2024, Intel Corporation. All rights reserved.<BR>
+#  Copyright (c) 2026, Google LLC. All rights reserved.<BR>
+#
+#  SPDX-License-Identifier: BSD-2-Clause-Patent
+#
+##
+
+[Defines]
+  INF_VERSION                    = 0x00010005
+  BASE_NAME                      = PlatformBoardLibCloudHv
+  FILE_GUID                      = 6DB92FFC-7563-4CB5-B2AC-FA341FA6D396
+  MODULE_TYPE                    = BASE
+  VERSION_STRING                 = 1.0
+  LIBRARY_CLASS                  = OvmfPlatformBoardLib|SEC PEIM
+
+#
+# The following information is for reference only and not required by the build tools.
+#
+#  VALID_ARCHITECTURES           = IA32 X64
+#
+
+[Sources]
+  PlatformBoardLibCloudHv.c
+
+[Packages]
+  MdePkg/MdePkg.dec
+  OvmfPkg/OvmfPkg.dec
+  UefiCpuPkg/UefiCpuPkg.dec
+
+[LibraryClasses]
+  DebugLib
+  HobLib
+  PcdLib
+  PciLib
+
+[Pcd]
+  gUefiCpuPkgTokenSpaceGuid.PcdCpuLocalApicBaseAddress

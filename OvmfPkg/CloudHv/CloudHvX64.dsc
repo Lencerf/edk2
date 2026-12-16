@@ -326,7 +326,7 @@
   MemEncryptSevLib|OvmfPkg/Library/BaseMemEncryptSevLib/PeiMemEncryptSevLib.inf
   CcProbeLib|OvmfPkg/Library/CcProbeLib/SecPeiCcProbeLib.inf
   PlatformInitLib|OvmfPkg/Library/PlatformInitLib/PlatformInitLib.inf
-  OvmfPlatformBoardLib|OvmfPkg/Library/PlatformBoardLibQemu/PlatformBoardLibQemu.inf
+  OvmfPlatformBoardLib|OvmfPkg/CloudHv/Library/PlatformBoardLibCloudHv/PlatformBoardLibCloudHv.inf
 
 [LibraryClasses.common.DXE_CORE]
   HobLib|MdePkg/Library/DxeCoreHobLib/DxeCoreHobLib.inf
