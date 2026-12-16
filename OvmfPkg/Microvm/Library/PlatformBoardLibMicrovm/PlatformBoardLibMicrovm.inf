@@ -1,0 +1,42 @@
+## @file
+#  QEMU Microvm instance of OvmfPlatformBoardLib.
+#
+#  Copyright (c) 2021, Red Hat, Inc.
+#  Copyright (c) 2026, Google LLC. All rights reserved.<BR>
+#
+#  SPDX-License-Identifier: BSD-2-Clause-Patent
+#
+##
+
+[Defines]
+  INF_VERSION                    = 0x00010005
+  BASE_NAME                      = PlatformBoardLibMicrovm
+  FILE_GUID                      = 714854A7-26C9-4BAC-B583-259CA1AA9C82
+  MODULE_TYPE                    = BASE
+  VERSION_STRING                 = 1.0
+  LIBRARY_CLASS                  = OvmfPlatformBoardLib|SEC PEIM
+
+#
+# The following information is for reference only and not required by the build tools.
+#
+#  VALID_ARCHITECTURES           = IA32 X64
+#
+
+[Sources]
+  PlatformBoardLibMicrovm.c
+
+[Packages]
+  EmbeddedPkg/EmbeddedPkg.dec
+  MdePkg/MdePkg.dec
+  OvmfPkg/OvmfPkg.dec
+
+[LibraryClasses]
+  BaseMemoryLib
+  DebugLib
+  HobLib
+  IoLib
+  MemoryAllocationLib
+  QemuFwCfgLib
+
+[Guids]
+  gFdtHobGuid

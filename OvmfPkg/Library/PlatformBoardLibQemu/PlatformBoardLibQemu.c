@@ -11,7 +11,6 @@
 
 #include <PiPei.h>
 #include <IndustryStandard/I440FxPiix4.h>
-#include <IndustryStandard/Microvm.h>
 #include <IndustryStandard/Pci22.h>
 #include <IndustryStandard/Q35MchIch9.h>
 #include <IndustryStandard/QemuCpuHotplug.h>
@@ -127,10 +126,6 @@ PlatformBoardGetAddressWidthMode (
   IN CONST EFI_HOB_PLATFORM_INFO  *PlatformInfoHob
   )
 {
-  if (PlatformInfoHob->HostBridgeDevId == 0xffff /* microvm */) {
-    return PlatformAddressWidthCpuidOnly;
-  }
-
   return PlatformAddressWidthMinimize;
 }
 
@@ -140,10 +135,6 @@ PlatformBoardInitUc32Base (
   IN OUT EFI_HOB_PLATFORM_INFO  *PlatformInfoHob
   )
 {
-  if (PlatformInfoHob->HostBridgeDevId == 0xffff /* microvm */) {
-    return;
-  }
-
   ASSERT (
     PlatformInfoHob->HostBridgeDevId == INTEL_Q35_MCH_DEVICE_ID ||
     PlatformInfoHob->HostBridgeDevId == INTEL_82441_DEVICE_ID
@@ -191,13 +182,6 @@ PlatformBoardInitMemMap (
   UINT64  PciExBarBase;
   UINT32  PciBase;
   UINT32  PciSize;
-
-  if (PlatformInfoHob->HostBridgeDevId == 0xffff /* microvm */) {
-    AddIoMemoryBaseSizeHob (MICROVM_GED_MMIO_BASE, SIZE_4KB);
-    AddIoMemoryBaseSizeHob (0xFEC00000, SIZE_4KB); /* ioapic #1 */
-    AddIoMemoryBaseSizeHob (0xFEC10000, SIZE_4KB); /* ioapic #2 */
-    return;
-  }
 
   PciIoBase = 0xC000;
   PciIoSize = 0x4000;
