@@ -219,6 +219,7 @@
   TdxLib|MdePkg/Library/TdxLib/TdxLib.inf
   TdxMailboxLib|OvmfPkg/Library/TdxMailboxLib/TdxMailboxLib.inf
   PlatformInitLib|OvmfPkg/Library/PlatformInitLib/PlatformInitLib.inf
+  OvmfPlatformBoardLib|OvmfPkg/Library/PlatformBoardLibQemu/PlatformBoardLibQemu.inf
 !if $(DEBUG_TO_MEM)
   MemDebugLogLib|OvmfPkg/Library/MemDebugLogLib/MemDebugLogDxeLib.inf
 !else

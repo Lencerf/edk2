@@ -362,6 +362,7 @@
   TimerLib|OvmfPkg/Library/AcpiTimerLib/BaseRomAcpiTimerLib.inf
   QemuFwCfgLib|OvmfPkg/Library/QemuFwCfgLib/QemuFwCfgPeiLib.inf
   PlatformInitLib|OvmfPkg/Library/PlatformInitLib/PlatformInitLib.inf
+  OvmfPlatformBoardLib|OvmfPkg/Library/PlatformBoardLibQemu/PlatformBoardLibQemu.inf
 
 !if $(STANDALONE_MM_ENABLE) != TRUE
   MemEncryptSevLib|OvmfPkg/Library/BaseMemEncryptSevLib/PeiMemEncryptSevLib.inf

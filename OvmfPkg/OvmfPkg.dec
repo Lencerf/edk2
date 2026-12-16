@@ -71,6 +71,10 @@
   #                  instances in ArmVirtPkg and OvmfPkg.
   PciHostBridgeUtilityLib|Include/Library/PciHostBridgeUtilityLib.h
 
+  ##  @libraryclass  VMM/board-specific early platform initialization hooks
+  #                  consumed by PlatformInitLib.
+  OvmfPlatformBoardLib|Include/Library/OvmfPlatformBoardLib.h
+
   ##  @libraryclass  Register a status code handler for printing the Boot
   #                  Manager's LoadImage() and StartImage() preparations, and
   #                  return codes, to the UEFI console.
