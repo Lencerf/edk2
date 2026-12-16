@@ -53,6 +53,7 @@
   MemEncryptSevLib
   MemoryAllocationLib
   MtrrLib
+  OvmfPlatformBoardLib
   PcdLib
   PciLib
   PeiHardwareInfoLib

@@ -390,7 +390,7 @@ InitializePlatform (
   //
   // Query Host Bridge DID
   //
-  PlatformInfoHob->HostBridgeDevId = PciRead16 (OVMF_HOSTBRIDGE_DID);
+  PlatformDetectHostBridge (PlatformInfoHob);
   AddressWidthInitialization (PlatformInfoHob);
 
   MaxCpuCountInitialization (PlatformInfoHob);

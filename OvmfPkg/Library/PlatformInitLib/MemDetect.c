@@ -14,9 +14,7 @@ Module Name:
 // The package level header files this module uses
 //
 #include <IndustryStandard/E820.h>
-#include <IndustryStandard/I440FxPiix4.h>
 #include <IndustryStandard/Q35MchIch9.h>
-#include <IndustryStandard/CloudHv.h>
 #include <IndustryStandard/Xen/arch-x86/hvm/start_info.h>
 #include <PiPei.h>
 #include <Register/Intel/SmramSaveStateMap.h>
@@ -37,6 +35,7 @@ Module Name:
 #include <Library/PeimEntryPoint.h>
 #include <Library/ResourcePublicationLib.h>
 #include <Library/MtrrLib.h>
+#include <Library/OvmfPlatformBoardLib.h>
 #include <Library/QemuFwCfgLib.h>
 #include <Library/QemuFwCfgSimpleParserLib.h>
 #include <Library/TdxLib.h>
@@ -54,52 +53,8 @@ PlatformQemuUc32BaseInitialization (
   IN OUT EFI_HOB_PLATFORM_INFO  *PlatformInfoHob
   )
 {
-  if (PlatformInfoHob->HostBridgeDevId == 0xffff /* microvm */) {
-    return;
-  }
-
-  if (PlatformInfoHob->HostBridgeDevId == CLOUDHV_DEVICE_ID) {
-    PlatformInfoHob->Uc32Size = CLOUDHV_MMIO_HOLE_SIZE;
-    PlatformInfoHob->Uc32Base = CLOUDHV_MMIO_HOLE_ADDRESS;
-    return;
-  }
-
-  ASSERT (
-    PlatformInfoHob->HostBridgeDevId == INTEL_Q35_MCH_DEVICE_ID ||
-    PlatformInfoHob->HostBridgeDevId == INTEL_82441_DEVICE_ID
-    );
-
   PlatformGetSystemMemorySizeBelow4gb (PlatformInfoHob);
-
-  if (PlatformInfoHob->HostBridgeDevId == INTEL_Q35_MCH_DEVICE_ID) {
-    ASSERT (PcdGet64 (PcdPciExpressBaseAddress) <= MAX_UINT32);
-    ASSERT (PcdGet64 (PcdPciExpressBaseAddress) >= PlatformInfoHob->LowMemory);
-  }
-
-  //
-  // Start with the [LowerMemorySize, 4GB) range. Make sure one
-  // variable MTRR suffices by truncating the size to a whole power of two,
-  // while keeping the end affixed to 4GB. This will round the base up.
-  //
-  PlatformInfoHob->Uc32Size = GetPowerOfTwo32 ((UINT32)(SIZE_4GB - PlatformInfoHob->LowMemory));
-  PlatformInfoHob->Uc32Base = (UINT32)(SIZE_4GB - PlatformInfoHob->Uc32Size);
-  //
-  // Assuming that LowerMemorySize is at least 1 byte, Uc32Size is at most 2GB.
-  // Therefore Uc32Base is at least 2GB.
-  //
-  ASSERT (PlatformInfoHob->Uc32Base >= BASE_2GB);
-
-  if (PlatformInfoHob->Uc32Base != PlatformInfoHob->LowMemory) {
-    DEBUG ((
-      DEBUG_VERBOSE,
-      "%a: rounded UC32 base from 0x%x up to 0x%x, for "
-      "an UC32 size of 0x%x\n",
-      __func__,
-      PlatformInfoHob->LowMemory,
-      PlatformInfoHob->Uc32Base,
-      PlatformInfoHob->Uc32Size
-      ));
-  }
+  PlatformBoardInitUc32Base (PlatformInfoHob);
 }
 
 STATIC
@@ -394,6 +349,11 @@ PlatformScanE820 (
   UINTN                 FwCfgSize;
   EFI_E820_ENTRY64      E820Entry;
   UINTN                 Processed;
+
+  Status = PlatformBoardScanE820 (Callback, PlatformInfoHob);
+  if (Status != EFI_UNSUPPORTED) {
+    return Status;
+  }
 
   if (PlatformIgvmMemoryMapCheck ()) {
     return PlatformIgvmScanE820 (Callback, PlatformInfoHob);
@@ -1034,21 +994,24 @@ PlatformAddressWidthInitialization (
   UINT8       PhysMemAddressWidth;
   EFI_STATUS  Status;
 
-  if (PlatformInfoHob->HostBridgeDevId == 0xffff /* microvm */) {
-    PlatformAddressWidthFromCpuid (PlatformInfoHob, FALSE);
-    return;
-  } else if (PlatformInfoHob->HostBridgeDevId == CLOUDHV_DEVICE_ID) {
-    PlatformInfoHob->FirstNonAddress = BASE_4GB;
-    Status                           = PlatformScanE820 (PlatformGetFirstNonAddressCB, PlatformInfoHob);
-    if (EFI_ERROR (Status)) {
-      PlatformInfoHob->FirstNonAddress = BASE_4GB + PlatformGetSystemMemorySizeAbove4gb ();
-    }
+  switch (PlatformBoardGetAddressWidthMode (PlatformInfoHob)) {
+    case PlatformAddressWidthCpuidOnly:
+      PlatformAddressWidthFromCpuid (PlatformInfoHob, FALSE);
+      return;
+    case PlatformAddressWidthMaximizePci64:
+      PlatformInfoHob->FirstNonAddress = BASE_4GB;
+      Status                           = PlatformScanE820 (PlatformGetFirstNonAddressCB, PlatformInfoHob);
+      if (EFI_ERROR (Status)) {
+        PlatformInfoHob->FirstNonAddress = BASE_4GB + PlatformGetSystemMemorySizeAbove4gb ();
+      }
 
-    PlatformInfoHob->PcdPciMmio64Base = PlatformInfoHob->FirstNonAddress;
-    PlatformAddressWidthFromCpuid (PlatformInfoHob, FALSE);
-    PlatformInfoHob->PcdPciMmio64Size = PlatformInfoHob->FirstNonAddress - PlatformInfoHob->PcdPciMmio64Base;
-
-    return;
+      PlatformInfoHob->PcdPciMmio64Base = PlatformInfoHob->FirstNonAddress;
+      PlatformAddressWidthFromCpuid (PlatformInfoHob, FALSE);
+      PlatformInfoHob->PcdPciMmio64Size = PlatformInfoHob->FirstNonAddress - PlatformInfoHob->PcdPciMmio64Base;
+      return;
+    case PlatformAddressWidthMinimize:
+    default:
+      break;
   }
 
   //

@@ -93,6 +93,12 @@ PlatformAddReservedMemoryBaseSizeHob (
 
 VOID
 EFIAPI
+PlatformDetectHostBridge (
+  IN OUT EFI_HOB_PLATFORM_INFO  *PlatformInfoHob
+  );
+
+VOID
+EFIAPI
 PlatformQemuUc32BaseInitialization (
   IN OUT EFI_HOB_PLATFORM_INFO  *PlatformInfoHob
   );
